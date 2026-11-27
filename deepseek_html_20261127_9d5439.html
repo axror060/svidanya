@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#ffd1e1">
+<title>У меня к тебе вопрос…</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { min-height: 100%; font-family: 'Nunito', sans-serif; }
+  body {
+    background: linear-gradient(135deg, #ffe0ec 0%, #e8d4ff 50%, #d4e9ff 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px; position: relative; overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  .hearts-bg { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .hearts-bg span {
+    position: absolute; bottom: -50px;
+    color: rgba(255, 105, 180, 0.35); font-size: 24px;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0); opacity: 0; }
+    10%  { opacity: 1; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .container {
+    position: relative; z-index: 2;
+    max-width: 560px; width: 100%; text-align: center;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-radius: 28px; padding: 36px 24px 24px;
+    box-shadow: 0 20px 60px rgba(190, 100, 160, 0.25);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    animation: cardIn 1s ease-out;
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .step { display: none; }
+  .step.active { display: block; animation: fadeIn 0.5s ease-out; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .title {
+    font-family: 'Great Vibes', cursive; font-size: 46px;
+    color: #c7357e; margin-bottom: 8px; line-height: 1.1;
+  }
+  .subtitle {
+    font-size: 17px; color: #6b4a63; margin-bottom: 24px; line-height: 1.5;
+  }
+
+  .options {
+    display: flex; flex-direction: column; gap: 12px; margin-bottom: 22px;
+  }
+  .option {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px; background: #fff;
+    border-radius: 18px; border: 2px solid transparent;
+    cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 4px 16px rgba(200, 100, 160, 0.12);
+    font-size: 16px; font-weight: 600; color: #4a3a4a;
+    text-align: left; width: 100%; font-family: inherit;
+  }
+  .option:hover {
+    transform: translateY(-3px) scale(1.02);
+    border-color: #ff9ec4;
+    box-shadow: 0 10px 28px rgba(255, 100, 160, 0.32);
+  }
+  .option:active { transform: translateY(-1px) scale(1.01); }
+  .option .emoji { font-size: 30px; flex-shrink: 0; }
+  .option .text small {
+    display: block; font-size: 13px; font-weight: 400;
+    color: #8a7a8a; margin-top: 3px;
+  }
+
+  .no-wrap { position: relative; height: 44px; }
+  .no-btn {
+    position: absolute; left: 50%; top: 0; transform: translateX(-50%);
+    padding: 10px 22px; font-size: 14px; color: #a89aa8;
+    background: rgba(255, 255, 255, 0.55);
+    border: 1.5px solid #d8c8d8; border-radius: 999px;
+    cursor: pointer; font-family: inherit;
+    transition: opacity 0.3s;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    z-index: 10;
+  }
+
+  /* ---------- ВЫБОР ДАТЫ И ВРЕМЕНИ ---------- */
+  .back-btn {
+    background: none; border: none; color: #b06b8e;
+    font-size: 15px; font-family: inherit; cursor: pointer;
+    padding: 6px 12px; margin-bottom: 8px;
+    border-radius: 10px; transition: background 0.2s;
+  }
+  .back-btn:hover { background: rgba(255, 200, 220, 0.4); }
+
+  .chosen-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 16px; border-radius: 999px;
+    background: rgba(255, 158, 196, 0.25);
+    color: #a83068; font-size: 14px; font-weight: 700;
+    margin-bottom: 16px;
+  }
+
+  .date-form { display: flex; flex-direction: column; gap: 14px; }
+  .field {
+    display: flex; flex-direction: column; gap: 6px; text-align: left;
+  }
+  .field label {
+    font-size: 13px; font-weight: 700; color: #8a4a6e;
+    letter-spacing: 0.4px; padding-left: 4px;
+  }
+  .field input {
+    width: 100%; padding: 14px 16px; font-family: inherit;
+    font-size: 16px; color: #4a3a4a; font-weight: 600;
+    background: #fff; border-radius: 14px;
+    border: 2px solid #f0d6e4; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none; appearance: none;
+    min-height: 50px;
+  }
+  .field input:focus {
+    border-color: #ff9ec4;
+    box-shadow: 0 0 0 4px rgba(255, 158, 196, 0.2);
+  }
+  /* Safari: убираем лишнее свечение, оставляем читаемость */
+  .field input::-webkit-date-and-time-value { text-align: left; }
+
+  .confirm-btn {
+    margin-top: 8px; padding: 16px; width: 100%;
+    font-family: inherit; font-size: 17px; font-weight: 800;
+    color: #fff; background: linear-gradient(135deg, #ff6ba1, #d84d9a);
+    border: none; border-radius: 16px; cursor: pointer;
+    box-shadow: 0 10px 24px rgba(216, 77, 154, 0.35);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .confirm-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(216, 77, 154, 0.45); }
+  .confirm-btn:active { transform: translateY(0); }
+  .confirm-btn:disabled {
+    opacity: 0.5; cursor: not-allowed; transform: none;
+  }
+
+  /* ---------- ЭКРАН УСПЕХА ---------- */
+  .success {
+    position: fixed; inset: 0; z-index: 999;
+    background: linear-gradient(135deg, #ffd1e1, #e8c7ff);
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; padding: 30px;
+    animation: fadeIn 0.8s ease-out;
+  }
+  .success.show { display: flex; }
+  .success .big-heart {
+    font-size: 90px; animation: heartbeat 1.2s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    25%      { transform: scale(1.15); }
+    50%      { transform: scale(1); }
+    75%      { transform: scale(1.1); }
+  }
+  .success h2 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 54px; color: #c7357e; margin: 10px 0 16px;
+  }
+  .success p {
+    font-size: 18px; color: #6b4a63; max-width: 380px; line-height: 1.6;
+  }
+  .success .details {
+    margin-top: 20px; padding: 16px 22px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 16px; font-size: 16px; color: #a83068;
+    font-weight: 700;
+  }
+
+  .confetti-heart {
+    position: fixed; font-size: 24px;
+    pointer-events: none; z-index: 1000;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform: translateY(0) rotate(0); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+
+  @media (max-width: 480px) {
+    .title { font-size: 38px; }
+    .subtitle { font-size: 15px; }
+    .container { padding: 28px 18px 20px; }
+    .option { padding: 14px 15px; font-size: 15px; }
+    .option .emoji { font-size: 26px; }
+    .success h2 { font-size: 42px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="heartsBg"></div>
+
+<div class="container">
+  <!-- ШАГ 1: выбор активности -->
+  <div class="step active" id="step1">
+    <h1 class="title">У меня к тебе вопрос…</h1>
+    <p class="subtitle">Ты готова провести этот вечер со мной?<br>Выбери, что тебе больше по душе 💫</p>
+
+    <div class="options">
+      <button type="button" class="option" data-choice="Кино 🎬" data-place="Кино">
+        <span class="emoji">🎬</span>
+        <span class="text">Пойдём в кино<small>Тёмный зал, попкорн, и мы вдвоём</small></span>
+      </button>
+      <button type="button" class="option" data-choice="Ресторан 🍽️" data-place="Ресторан">
+        <span class="emoji">🍽️</span>
+        <span class="text">Сходим в ресторан<small>Свечи, вкусная еда и неспешный разговор</small></span>
+      </button>
+      <button type="button" class="option" data-choice="Прогулка 🌳" data-place="Прогулка">
+        <span class="emoji">🌳</span>
+        <span class="text">Просто погуляем<small>Свежий воздух, закат и приятная компания</small></span>
+      </button>
+    </div>
+
+    <div class="no-wrap">
+      <button type="button" class="no-btn" id="noBtn">Нет 😔</button>
+    </div>
+  </div>
+
+  <!-- ШАГ 2: выбор даты и времени -->
+  <div class="step" id="step2">
+    <button type="button" class="back-btn" id="backBtn">← назад</button>
+    <h1 class="title" style="font-size:38px;">Отлично! 🎉</h1>
+    <p class="subtitle">Когда тебе удобно?</p>
+
+    <div class="chosen-badge" id="chosenBadge">🎬 Кино</div>
+
+    <div class="date-form">
+      <div class="field">
+        <label for="dateInput">📅 Дата</label>
+        <input type="date" id="dateInput" required>
+      </div>
+      <div class="field">
+        <label for="timeInput">🕒 Время</label>
+        <input type="time" id="timeInput" value="18:00" required>
+      </div>
+      <button type="button" class="confirm-btn" id="confirmBtn">Подтвердить 💖</button>
+    </div>
+  </div>
+</div>
+
+<!-- Экран успеха -->
+<div class="success" id="success">
+  <div class="big-heart">❤️</div>
+  <h2>Я так и знал!</h2>
+  <p>Спасибо, что сказала «да». Уже считаю часы до встречи!</p>
+  <div class="details" id="successDetails"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script>
+  /* ============================================================
+     ⚠️ ВСТАВЬ СВОИ КЛЮЧИ ИЗ EMAILJS НИЖЕ (3 строки)
+     ============================================================ */
+  const EMAILJS_PUBLIC_KEY   = "aFLdxoIvZbmECY-WA";
+  const EMAILJS_SERVICE_ID   = "service_wraby3e";
+  const EMAILJS_TEMPLATE_ID  = "template_btplvbd";
+  const RECIPIENT_EMAIL      = "axror060@gmail.com";
+  /* ============================================================ */
+
+  if (EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY_HERE") {
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+  }
+
+  // ---------- Фоновые сердечки ----------
+  const heartsBg = document.getElementById('heartsBg');
+  const heartEmojis = ['💕','💗','💖','🌸','✨','💝'];
+  for (let i = 0; i < 15; i++) {
+    const s = document.createElement('span');
+    s.textContent = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
+    s.style.left = Math.random() * 100 + '%';
+    s.style.fontSize = (16 + Math.random() * 20) + 'px';
+    s.style.animationDuration = (10 + Math.random() * 12) + 's';
+    s.style.animationDelay = (Math.random() * 12) + 's';
+    heartsBg.appendChild(s);
+  }
+
+  // ---------- Кнопка «Нет» убегает ----------
+  const noBtn = document.getElementById('noBtn');
+  const noTexts = [
+    'Нет 😔', 'Не-а 😜', 'Попробуй ещё 😏',
+    'Не тут-то было 😄', 'Эта кнопка не работает 😅',
+    'Убегаю! 🏃‍♀️', 'Только «да» 💕'
+  ];
+  let noCount = 0;
+
+  function moveButton(e) {
+    if (e) e.preventDefault();
+    if (noBtn.parentNode !== document.body) document.body.appendChild(noBtn);
+
+    const pad = 16;
+    const maxX = window.innerWidth  - noBtn.offsetWidth  - pad * 2;
+    const maxY = window.innerHeight - noBtn.offsetHeight - pad * 2;
+    const x = pad + Math.random() * Math.max(0, maxX);
+    const y = pad + Math.random() * Math.max(0, maxY);
+
+    noBtn.style.position = 'fixed';
+    noBtn.style.left = x + 'px';
+    noBtn.style.top  = y + 'px';
+    noBtn.style.transform = 'none';
+    noBtn.style.zIndex = '100';
+
+    noCount++;
+    noBtn.textContent = noTexts[Math.min(noCount, noTexts.length - 1)];
+  }
+  noBtn.addEventListener('mouseover', moveButton);
+  noBtn.addEventListener('mousemove', moveButton);
+  noBtn.addEventListener('touchstart', moveButton, { passive: false });
+  noBtn.addEventListener('click', moveButton);
+
+  // ---------- Логика шагов ----------
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+  const chosenBadge = document.getElementById('chosenBadge');
+  const dateInput = document.getElementById('dateInput');
+  const timeInput = document.getElementById('timeInput');
+  const confirmBtn = document.getElementById('confirmBtn');
+  const backBtn = document.getElementById('backBtn');
+  const successScreen = document.getElementById('success');
+  const successDetails = document.getElementById('successDetails');
+
+  let selectedPlace = '';
+  let selectedChoice = '';
+
+  // Минимальная дата — сегодня (нельзя выбрать прошлое)
+  function todayISO() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+  dateInput.min = todayISO();
+
+  // Выбор активности → переход к шагу с датой
+  document.querySelectorAll('.option').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedChoice = btn.dataset.choice;
+      selectedPlace = btn.dataset.place;
+      chosenBadge.textContent = selectedChoice;
+      step1.classList.remove('active');
+      step2.classList.add('active');
+      // Прокрутим наверх, чтобы на iPhone не «уехал» экран
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  // Кнопка «назад»
+  backBtn.addEventListener('click', () => {
+    step2.classList.remove('active');
+    step1.classList.add('active');
+  });
+
+  // Проверка заполненности, чтобы кнопка «Подтвердить» не была пустой
+  function checkForm() {
+    confirmBtn.disabled = !(dateInput.value && timeInput.value);
+  }
+  dateInput.addEventListener('input', checkForm);
+  dateInput.addEventListener('change', checkForm);
+  timeInput.addEventListener('input', checkForm);
+  timeInput.addEventListener('change', checkForm);
+  checkForm();
+
+  // ---------- Подтверждение → отправка письма ----------
+  confirmBtn.addEventListener('click', async () => {
+    const dateVal = dateInput.value;
+    const timeVal = timeInput.value;
+    if (!dateVal || !timeVal) return;
+
+    // Красивая человекочитаемая дата
+    const [y, m, d] = dateVal.split('-');
+    const months = ['января','февраля','марта','апреля','мая','июня',
+                    'июля','августа','сентября','октября','ноября','декабря'];
+    const humanDate = `${parseInt(d)} ${months[parseInt(m) - 1]} ${y}`;
+    const humanDateTime = `${humanDate} в ${timeVal}`;
+
+    // Показываем экран успеха сразу — не заставляем её ждать
+    successDetails.textContent = `📍 ${selectedPlace} · 📅 ${humanDateTime}`;
+    successScreen.classList.add('show');
+    launchConfetti();
+
+    // Отправка на почту
+    if (EMAILJS_PUBLIC_KEY !== "YOUR_PUBLIC_KEY_HERE") {
+      try {
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_email: RECIPIENT_EMAIL,
+          choice: selectedChoice,
+          place: selectedPlace,
+          date: humanDate,
+          time: timeVal,
+          date_time: humanDateTime,
+          message: `Она выбрала: ${selectedPlace} — ${humanDateTime}`
+        });
+        console.log('✅ Письмо отправлено на', RECIPIENT_EMAIL);
+      } catch (err) {
+        console.error('❌ Не удалось отправить письмо:', err);
+      }
+    } else {
+      console.warn('⚠️ EmailJS не настроен. Вставь ключи в начале скрипта.');
+    }
+  });
+
+  // ---------- Конфетти ----------
+  function launchConfetti() {
+    const emojis = ['💖','💕','🌸','✨','💗','💘','🎉'];
+    for (let i = 0; i < 30; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti-heart';
+        c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        c.style.left = Math.random() * 100 + '%';
+        c.style.top = '-50px';
+        c.style.fontSize = (20 + Math.random() * 24) + 'px';
+        c.style.animationDuration = (2 + Math.random() * 2) + 's';
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 4500);
+      }, i * 60);
+    }
+  }
+</script>
+</body>
+</html>
